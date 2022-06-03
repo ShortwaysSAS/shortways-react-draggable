@@ -3,13 +3,13 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.getBoundPosition = getBoundPosition;
-exports.snapToGrid = snapToGrid;
 exports.canDragX = canDragX;
 exports.canDragY = canDragY;
-exports.getControlPosition = getControlPosition;
 exports.createCoreData = createCoreData;
 exports.createDraggableData = createDraggableData;
+exports.getBoundPosition = getBoundPosition;
+exports.getControlPosition = getControlPosition;
+exports.snapToGrid = snapToGrid;
 
 var _shims = require("./shims");
 
@@ -53,20 +53,24 @@ function getBoundPosition(draggable
     var nodeStyle = ownerWindow.getComputedStyle(node);
     var boundNodeStyle = ownerWindow.getComputedStyle(boundNode); // Compute bounds. This is a pain with padding and offsets but this gets it exactly right.
 
+    var left = draggable.props.position.anchor.isLeft ? -node.offsetLeft + (0, _shims.int)(boundNodeStyle.paddingLeft) + (0, _shims.int)(nodeStyle.marginLeft) : node.offsetLeft - (0, _shims.int)(boundNodeStyle.paddingLeft) - (0, _shims.int)(nodeStyle.marginLeft) - (0, _domFns.outerWidth)(node);
+    var top = draggable.props.position.anchor.isTop ? -node.offsetTop + (0, _shims.int)(boundNodeStyle.paddingTop) + (0, _shims.int)(nodeStyle.marginTop) : node.offsetTop - (0, _shims.int)(boundNodeStyle.paddingTop) - (0, _shims.int)(nodeStyle.marginTop) - (0, _domFns.outerHeight)(node);
+    var right = draggable.props.position.anchor.isLeft ? (0, _domFns.innerWidth)(boundNode) - (0, _domFns.outerWidth)(node) - node.offsetLeft + (0, _shims.int)(boundNodeStyle.paddingRight) - (0, _shims.int)(nodeStyle.marginRight) : -(0, _domFns.innerWidth)(boundNode) + node.offsetLeft - (0, _shims.int)(boundNodeStyle.paddingRight) + (0, _shims.int)(nodeStyle.marginRight);
+    var bottom = draggable.props.position.anchor.isTop ? (0, _domFns.innerHeight)(boundNode) - (0, _domFns.outerHeight)(node) - node.offsetTop + (0, _shims.int)(boundNodeStyle.paddingBottom) - (0, _shims.int)(nodeStyle.marginBottom) : -(0, _domFns.innerHeight)(boundNode) + node.offsetTop - (0, _shims.int)(boundNodeStyle.paddingBottom) + (0, _shims.int)(nodeStyle.marginBottom);
     bounds = {
-      left: node.offsetLeft - (0, _shims.int)(boundNodeStyle.paddingLeft) - (0, _shims.int)(nodeStyle.marginLeft) - (0, _domFns.outerWidth)(node),
-      top: node.offsetTop - (0, _shims.int)(boundNodeStyle.paddingTop) - (0, _shims.int)(nodeStyle.marginTop) - (0, _domFns.outerHeight)(node),
-      right: -(0, _domFns.innerWidth)(boundNode) + node.offsetLeft - (0, _shims.int)(boundNodeStyle.paddingRight) + (0, _shims.int)(nodeStyle.marginRight),
-      bottom: -(0, _domFns.innerHeight)(boundNode) + node.offsetTop - (0, _shims.int)(boundNodeStyle.paddingBottom) + (0, _shims.int)(nodeStyle.marginBottom)
+      left: left,
+      top: top,
+      right: right,
+      bottom: bottom
     };
   } // Keep x and y below right and bottom limits...
 
 
-  if ((0, _shims.isNum)(bounds.right)) x = Math.max(x, bounds.right);
-  if ((0, _shims.isNum)(bounds.bottom)) y = Math.max(y, bounds.bottom); // But above left and top limits.
+  if ((0, _shims.isNum)(bounds.right)) x = draggable.props.position.anchor.isLeft ? Math.min(x, bounds.right) : Math.max(x, bounds.right);
+  if ((0, _shims.isNum)(bounds.bottom)) y = draggable.props.position.anchor.isTop ? Math.min(y, bounds.bottom) : Math.max(y, bounds.bottom); // But above left and top limits.
 
-  if ((0, _shims.isNum)(bounds.left)) x = Math.min(x, bounds.left);
-  if ((0, _shims.isNum)(bounds.top)) y = Math.min(y, bounds.top);
+  if ((0, _shims.isNum)(bounds.left)) x = draggable.props.position.anchor.isLeft ? Math.max(x, bounds.left) : Math.min(x, bounds.left);
+  if ((0, _shims.isNum)(bounds.top)) y = draggable.props.position.anchor.isTop ? Math.max(y, bounds.top) : Math.min(y, bounds.top);
   return [x, y];
 }
 
