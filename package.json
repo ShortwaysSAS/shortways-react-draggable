@@ -11,7 +11,7 @@
     "test-debug": "karma start --browsers=Chrome",
     "test-ie": "karma start --browsers=IE",
     "dev": "make dev",
-    "build": "make clean build",
+    "compile": "make clean build",
     "lint": "make lint",
     "flow": "flow"
   },
